@@ -590,6 +590,8 @@ fn init_app_state(app: &tauri::App) -> Result<AppState, String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let state = init_app_state(app).map_err(std::io::Error::other)?;
             app.manage(state);

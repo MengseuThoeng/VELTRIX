@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Archive, Lock, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
+import { check, type Update } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { Archive, Download, Lock, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
 import {
   api,
   type AccountingPeriod,
@@ -55,6 +57,48 @@ export function SettingsPeriodsView({
   const [restoreTargetPath, setRestoreTargetPath] = useState<string | null>(null);
   const [customRestorePath, setCustomRestorePath] = useState("");
   const [restoring, setRestoring] = useState(false);
+
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [updateStatus, setUpdateStatus] = useState<string | null>(null);
+
+  const handleCheckForUpdates = async () => {
+    setCheckingUpdate(true);
+    setError(null);
+    setUpdateStatus(null);
+    try {
+      const update = await check();
+      if (update) {
+        setAvailableUpdate(update);
+        setUpdateStatus(`Version ${update.version} is available.`);
+      } else {
+        setAvailableUpdate(null);
+        setUpdateStatus("You are running the latest version.");
+      }
+    } catch (err) {
+      setUpdateStatus(
+        typeof err === "string"
+          ? err
+          : "Unable to check for updates (requires desktop runtime & internet access).",
+      );
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    if (!availableUpdate) return;
+    setInstallingUpdate(true);
+    setError(null);
+    try {
+      await availableUpdate.downloadAndInstall();
+      await relaunch();
+    } catch (err) {
+      setError(typeof err === "string" ? err : "Failed to install update.");
+      setInstallingUpdate(false);
+    }
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -285,6 +329,49 @@ export function SettingsPeriodsView({
             </Button>
           </div>
         </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <div>
+            <CardTitle className="text-sm font-semibold text-foreground">
+              Application Updates
+            </CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Check GitHub Releases for signed in-app updates without losing local SQLite data.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={checkingUpdate || installingUpdate}
+              onClick={handleCheckForUpdates}
+            >
+              <RefreshCw className="size-3.5" />
+              <span>{checkingUpdate ? "Checking..." : "Check for Updates"}</span>
+            </Button>
+            {availableUpdate && (
+              <Button
+                size="sm"
+                disabled={installingUpdate}
+                onClick={handleInstallUpdate}
+              >
+                <Download className="size-3.5" />
+                <span>
+                  {installingUpdate
+                    ? "Installing..."
+                    : `Install v${availableUpdate.version} & Restart`}
+                </span>
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+        {updateStatus && (
+          <CardContent>
+            <p className="text-[13px] text-muted-foreground">{updateStatus}</p>
+          </CardContent>
+        )}
       </Card>
 
       {company && (

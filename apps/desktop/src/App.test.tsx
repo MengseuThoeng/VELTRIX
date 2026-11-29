@@ -9,6 +9,14 @@ vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
 }));
 
+vi.mock("@tauri-apps/plugin-updater", () => ({
+  check: vi.fn().mockResolvedValue(null),
+}));
+
+vi.mock("@tauri-apps/plugin-process", () => ({
+  relaunch: vi.fn().mockResolvedValue(undefined),
+}));
+
 const mockedInvoke = vi.mocked(invoke);
 
 const MOCK_STATUS = {
@@ -906,6 +914,11 @@ describe("VELTRIX Phase 7 Backup, Restore, Audit & Search", () => {
       expect(
         screen.getByText("Database restored and integrity-verified successfully."),
       ).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Check for Updates" }));
+    await waitFor(() => {
+      expect(screen.getByText("You are running the latest version.")).toBeInTheDocument();
     });
   });
 
