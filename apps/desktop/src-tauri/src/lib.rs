@@ -14,7 +14,7 @@ use veltrix_application::{
     SaveInvoiceInput, SaveJournalEntryInput, TransactionSearchHitDto, TrialBalanceDto, VendorDto,
     VendorPayableAgingDto, VendorPaymentDto, WorkspaceOverviewDto,
 };
-use veltrix_infrastructure::initialize_database;
+use veltrix_infrastructure::initialize_database_at_path;
 use veltrix_shared::VeltrixError;
 
 pub struct AppState {
@@ -515,32 +515,84 @@ async fn seed_demo_company(state: State<'_, AppState>) -> Result<WorkspaceOvervi
         .map_err(map_err)
 }
 
+fn report_startup_error(log_dir: Option<&PathBuf>, message: &str) {
+    let target_dir = log_dir.cloned().unwrap_or_else(std::env::temp_dir);
+    let _ = std::fs::create_dir_all(&target_dir);
+    let log_path = target_dir.join("veltrix-startup-error.log");
+    let _ = std::fs::write(&log_path, message);
+
+    #[cfg(target_os = "windows")]
+    {
+        let full_msg = format!("{message}\n\nLog saved to: {}", log_path.display());
+        let title: Vec<u16> = "VELTRIX Desktop Startup Error\0".encode_utf16().collect();
+        let body: Vec<u16> = full_msg.encode_utf16().chain(std::iter::once(0)).collect();
+        extern "system" {
+            fn MessageBoxW(
+                hwnd: *mut core::ffi::c_void,
+                text: *const u16,
+                caption: *const u16,
+                utype: u32,
+            ) -> i32;
+        }
+        // SAFETY: title and body are null-terminated UTF-16 buffers valid for the call duration.
+        unsafe {
+            MessageBoxW(std::ptr::null_mut(), body.as_ptr(), title.as_ptr(), 0x10);
+        }
+    }
+}
+
+fn init_app_state(app: &tauri::App) -> Result<AppState, String> {
+    let app_data_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Failed to resolve application data directory: {e}"))?;
+
+    if let Err(e) = std::fs::create_dir_all(&app_data_dir) {
+        let msg = format!(
+            "Failed to create application data directory '{}': {e}",
+            app_data_dir.display()
+        );
+        report_startup_error(None, &msg);
+        return Err(msg);
+    }
+
+    let backups_dir = app_data_dir.join("backups");
+    if let Err(e) = std::fs::create_dir_all(&backups_dir) {
+        let msg = format!(
+            "Failed to create backups directory '{}': {e}",
+            backups_dir.display()
+        );
+        report_startup_error(Some(&app_data_dir), &msg);
+        return Err(msg);
+    }
+
+    let db_path = app_data_dir.join("veltrix.db");
+    let pool = match tauri::async_runtime::block_on(initialize_database_at_path(&db_path)) {
+        Ok(pool) => pool,
+        Err(e) => {
+            let msg = format!(
+                "Failed to initialize local SQLite database at '{}': {e}",
+                db_path.display()
+            );
+            report_startup_error(Some(&app_data_dir), &msg);
+            return Err(msg);
+        }
+    };
+
+    Ok(AppState {
+        pool: RwLock::new(pool),
+        db_path,
+        backups_dir,
+    })
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let app_data_dir = app
-                .path()
-                .app_data_dir()
-                .expect("Failed to resolve application data directory");
-            std::fs::create_dir_all(&app_data_dir)
-                .expect("Failed to create application data directory");
-
-            let backups_dir = app_data_dir.join("backups");
-            std::fs::create_dir_all(&backups_dir).expect("Failed to create backups directory");
-
-            let db_path = app_data_dir.join("veltrix.db");
-            let db_url = format!("sqlite://{}", db_path.display());
-
-            let pool = tauri::async_runtime::block_on(initialize_database(&db_url))
-                .expect("Failed to initialize local SQLite database");
-
-            app.manage(AppState {
-                pool: RwLock::new(pool),
-                db_path,
-                backups_dir,
-            });
+            let state = init_app_state(app).map_err(std::io::Error::other)?;
+            app.manage(state);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

@@ -1,4 +1,3 @@
-import { Building2 } from "lucide-react";
 import { NAV_ITEMS, type NavSection } from "@/components/layout/navigation";
 
 interface SidebarProps {
@@ -20,7 +19,11 @@ export function Sidebar({
       className="flex w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground"
     >
       <div className="flex h-14 items-center gap-2.5 border-b border-white/10 px-5">
-        <Building2 className="size-5 text-primary" aria-hidden="true" />
+        <img
+          src="/veltrix-icon.png"
+          alt="VELTRIX"
+          className="size-7 rounded-md object-contain"
+        />
         <span className="text-base font-bold tracking-wide text-white">VELTRIX</span>
         <span className="ml-auto rounded bg-primary/20 px-1.5 py-0.5 text-[11px] font-semibold text-blue-400">
           LOCAL

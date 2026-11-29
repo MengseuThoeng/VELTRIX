@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/veltrix-logo.png" alt="VELTRIX — Your finances. Your control." width="420" />
+</p>
+
 # VELTRIX Desktop
 
 > **Your finances. Your control.**  
