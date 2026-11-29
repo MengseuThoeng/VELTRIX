@@ -4,6 +4,13 @@ All notable changes to **VELTRIX Desktop** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as described in [Versioning & Release Policy](docs/versioning-and-releases.md).
 
+## [0.1.2] - 2026-11-29
+
+### Fixed & Changed
+* **Version Alignment:** Synchronized `0.1.2` across `Cargo.toml`, `apps/desktop/package.json`, `apps/desktop/src-tauri/Cargo.toml`, and `apps/desktop/src-tauri/tauri.conf.json` so Windows/macOS/Linux installer filenames match the release tag.
+* **Windows Startup Diagnostics:** Replaced silent `.expect()` panics during Tauri initialization with `initialize_database_at_path`, `startup-error.log` diagnostics, and a native Windows error dialog on failure.
+* **Branding & Icons:** Updated desktop `.ico`/`.icns`/PNG icons, sidebar logo, window favicon, and README banner with the VELTRIX mark.
+
 ## [0.1.0] - 2026-11-29
 
 Initial public open-source release of **VELTRIX Desktop** — local-first double-entry accounting software built with Tauri 2, Rust, SQLite/SQLx, React, TypeScript, Tailwind CSS v4, and shadcn/ui.

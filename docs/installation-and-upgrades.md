@@ -31,6 +31,14 @@ Get-FileHash .\VELTRIX_0.1.0_x64-setup.exe -Algorithm SHA256
 ```
 Compare the hex digest against the matching filename entry in `SHA256SUMS.txt`.
 
+## Windows SmartScreen ("Windows protected your PC")
+Current open-source releases are **not Authenticode code-signed** (code-signing certificates require paid EV / Azure Trusted Signing enrollment). Because of this, Windows SmartScreen may show *"Windows protected your PC — Unknown publisher"* on newly published `.exe` / `.msi` installers until the binary builds reputation or is signed.
+
+1. First verify the installer's SHA-256 hash against `SHA256SUMS.txt` using `Get-FileHash` above.
+2. On the SmartScreen prompt, click **More info** → **Run anyway**.
+
+*(Maintainers can enable automatic Authenticode signing in `.github/workflows/release.yml` later by configuring a code-signing certificate / Azure Trusted Signing in Tauri's `bundle.windows` settings.)*
+
 ## Upgrading & Database Migrations
 * Schema migrations are embedded directly in the Rust binary (`crates/veltrix-infrastructure/migrations/`).
 * On every startup (and during backup restoration), VELTRIX runs `sqlx::migrate!` idempotently inside `initialize_database`.
