@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new workflow, report, or usability improvement for VELTRIX Desktop.
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Accounting or Workflow Problem
+      description: What real-world workflow is missing or difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the expected accounting impact, UI workflow, or report output.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Compatibility Check
+      options:
+        - label: I checked README.md and roadmap.md to see if this is already planned.
+        - label: This keeps accounting calculations in Rust/domain logic and preserves double-entry auditability.

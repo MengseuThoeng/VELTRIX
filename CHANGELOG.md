@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to **VELTRIX Desktop** will be documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as described in [Versioning & Release Policy](docs/versioning-and-releases.md).
+
+## [0.1.0] - 2026-11-29
+
+Initial public open-source release of **VELTRIX Desktop** — local-first double-entry accounting software built with Tauri 2, Rust, SQLite/SQLx, React, TypeScript, Tailwind CSS v4, and shadcn/ui.
+
+### Added
+* **Core Ledger & Fiscal Control:** Company setup (`USD`, `KHR`, `EUR`, `GBP`, `CAD`, `AUD`), default Chart of Accounts, custom accounts, 12 monthly fiscal periods per year, and hard period locks.
+* **Double-Entry Engine:** Draft, posted, and reversal journal entries; exact integer/decimal arithmetic (`rust_decimal::Decimal` / minor units); immutable posted records; general ledger queries.
+* **Sales & Receivables:** Customer management, item/service catalog, tax-exclusive invoice drafts and posting (`INV-YYYY-XXXX`), customer partial/full payment allocation, and AR aging.
+* **Purchases & Payables:** Vendor management, purchase bill drafts and posting (`BILL-YYYY-XXXX`), vendor partial/full payment allocation, and AP aging.
+* **Reports, Banking & Dashboard:** Trial Balance, Profit & Loss, Balance Sheet, Cash/Bank activity, AR/AP aging tables, CSV export, and ledger-backed KPI dashboard.
+* **Backup, Restore & Audit Trail:** Atomic SQLite `VACUUM INTO` backups, integrity-checked safe restore with pre-restore safety snapshot and forward schema migrations, global transaction search, and audit event log.
+* **Open-Source Release Readiness:** Dual `MIT OR Apache-2.0` licensing, dependency audit, contributor/security guidelines, GitHub issue/PR templates, CI + tagged release workflow with `SHA256SUMS.txt` checksums, and a clearly labeled **Sample Demo Company** onboarding flow.

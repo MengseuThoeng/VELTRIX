@@ -1,0 +1,59 @@
+name: Bug Report
+description: Report a defect, accounting discrepancy, migration issue, or UI bug in VELTRIX Desktop.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue. Never attach real personal financial databases or sensitive customer/vendor records — reproduce using synthetic demo data when possible.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Area
+      options:
+        - Accounting / Double-Entry Ledger
+        - Sales & Receivables (Invoices / Payments)
+        - Purchases & Payables (Bills / Payments)
+        - Financial Reports / Export
+        - Backup & Restore / Migrations
+        - Desktop UI / Navigation
+        - Packaging / Installer / Build
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: VELTRIX Version
+      placeholder: "e.g. 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating System
+      placeholder: "e.g. Windows 11, macOS 15, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Initialize company / load Sample Demo Company
+        2. Navigate to ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior / Error Message
+    validations:
+      required: true
