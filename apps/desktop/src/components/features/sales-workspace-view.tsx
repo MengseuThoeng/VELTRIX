@@ -8,6 +8,7 @@ import {
   Trash2,
   Users,
   Pencil,
+  Printer,
 } from "lucide-react";
 import {
   api,
@@ -26,6 +27,7 @@ import { PageHeader } from "@/components/patterns/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { InvoicePrintDialog } from "@/components/features/invoice-print-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -41,6 +43,9 @@ import {
 interface SalesWorkspaceViewProps {
   hasCompany: boolean;
   currency: string;
+  currencySymbol: string;
+  companyName: string;
+  companyLegalName: string | null;
   searchQuery: string;
   onDataChanged: () => void;
 }
@@ -54,6 +59,9 @@ function todayIso(): string {
 export function SalesWorkspaceView({
   hasCompany,
   currency,
+  currencySymbol,
+  companyName,
+  companyLegalName,
   searchQuery,
   onDataChanged,
 }: SalesWorkspaceViewProps) {
@@ -61,6 +69,7 @@ export function SalesWorkspaceView({
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [invoices, setInvoices] = useState<SalesInvoice[]>([]);
+  const [printInvoice, setPrintInvoice] = useState<SalesInvoice | null>(null);
   const [payments, setPayments] = useState<CustomerPayment[]>([]);
   const [aging, setAging] = useState<CustomerReceivableAging[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -487,6 +496,16 @@ export function SalesWorkspaceView({
                               </Button>
                             </>
                           )}
+                          {inv.status !== "draft" && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Print ${inv.invoiceNumber}`}
+                              onClick={() => setPrintInvoice(inv)}
+                            >
+                              <Printer className="size-3.5" />
+                            </Button>
+                          )}
                           {(inv.status === "posted" || inv.status === "partially_paid") && (
                             <Button
                               variant="outline"
@@ -686,6 +705,15 @@ export function SalesWorkspaceView({
           </TableBody>
         </Table>
       )}
+
+      <InvoicePrintDialog
+        invoice={printInvoice}
+        customer={customers.find((c) => c.id === printInvoice?.customerId) ?? null}
+        companyName={companyName}
+        companyLegalName={companyLegalName}
+        currencySymbol={currencySymbol}
+        onClose={() => setPrintInvoice(null)}
+      />
 
       {/* Add Customer Dialog */}
       <Dialog open={custOpen} onClose={() => setCustOpen(false)} title="Add Customer">

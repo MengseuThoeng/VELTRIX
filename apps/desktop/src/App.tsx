@@ -381,6 +381,9 @@ export default function App() {
         <SalesWorkspaceView
           hasCompany={Boolean(workspace)}
           currency={workspace?.company.baseCurrency ?? "USD"}
+          currencySymbol={workspace?.company.currencySymbol ?? "$"}
+          companyName={workspace?.company.name ?? ""}
+          companyLegalName={workspace?.company.legalName ?? null}
           searchQuery={searchQuery}
           onDataChanged={loadWorkspaceAndEngine}
         />
