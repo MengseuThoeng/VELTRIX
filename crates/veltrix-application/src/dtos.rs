@@ -823,3 +823,68 @@ pub struct GenerateRecurringResultDto {
     pub created: Vec<GeneratedDocumentDto>,
     pub errors: Vec<String>,
 }
+
+// ---------------------------------------------------------------------------
+// Bank reconciliation (v1.1.0)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartReconciliationInput {
+    pub account_id: String,
+    pub statement_date: String,
+    /// Bank statement ending balance as a decimal string (negative if overdrawn).
+    pub ending_balance: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReconciliationDto {
+    pub id: String,
+    pub account_id: String,
+    pub statement_date: String,
+    pub ending_balance: String,
+    pub status: String,
+    pub completed_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReconciliationLineDto {
+    pub journal_line_id: String,
+    pub entry_number: String,
+    pub entry_date: String,
+    pub memo: String,
+    /// Signed: deposits (debits to the account) positive, withdrawals negative.
+    pub amount: String,
+    pub cleared: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReconciliationWorkspaceDto {
+    pub reconciliation: ReconciliationDto,
+    pub opening_balance: String,
+    pub cleared_total: String,
+    /// Statement ending balance − (opening balance + cleared total).
+    pub difference: String,
+    pub can_complete: bool,
+    pub lines: Vec<ReconciliationLineDto>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnmatchedBankRowDto {
+    pub source_line: usize,
+    pub date: String,
+    pub description: String,
+    pub amount: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CsvMatchResultDto {
+    pub matched: usize,
+    pub unmatched: Vec<UnmatchedBankRowDto>,
+    pub workspace: ReconciliationWorkspaceDto,
+}

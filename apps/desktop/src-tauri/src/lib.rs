@@ -436,6 +436,83 @@ async fn generate_due_recurring(
 }
 
 #[tauri::command]
+async fn list_reconciliations(
+    state: State<'_, AppState>,
+) -> Result<Vec<ReconciliationDto>, String> {
+    let pool = state.pool().await;
+    ReconciliationService::list(&pool).await.map_err(map_err)
+}
+
+#[tauri::command]
+async fn start_reconciliation(
+    state: State<'_, AppState>,
+    input: StartReconciliationInput,
+) -> Result<ReconciliationWorkspaceDto, String> {
+    let pool = state.pool().await;
+    ReconciliationService::start(&pool, input)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn get_reconciliation(
+    state: State<'_, AppState>,
+    reconciliation_id: String,
+) -> Result<ReconciliationWorkspaceDto, String> {
+    let pool = state.pool().await;
+    ReconciliationService::workspace(&pool, &reconciliation_id)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn set_reconciliation_line_cleared(
+    state: State<'_, AppState>,
+    reconciliation_id: String,
+    journal_line_id: String,
+    cleared: bool,
+) -> Result<ReconciliationWorkspaceDto, String> {
+    let pool = state.pool().await;
+    ReconciliationService::set_line_cleared(&pool, &reconciliation_id, &journal_line_id, cleared)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn import_reconciliation_csv(
+    state: State<'_, AppState>,
+    reconciliation_id: String,
+    csv_text: String,
+) -> Result<CsvMatchResultDto, String> {
+    let pool = state.pool().await;
+    ReconciliationService::import_csv(&pool, &reconciliation_id, &csv_text)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn complete_reconciliation(
+    state: State<'_, AppState>,
+    reconciliation_id: String,
+) -> Result<ReconciliationWorkspaceDto, String> {
+    let pool = state.pool().await;
+    ReconciliationService::complete(&pool, &reconciliation_id)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn discard_reconciliation(
+    state: State<'_, AppState>,
+    reconciliation_id: String,
+) -> Result<(), String> {
+    let pool = state.pool().await;
+    ReconciliationService::discard(&pool, &reconciliation_id)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
 async fn get_dashboard_summary(state: State<'_, AppState>) -> Result<DashboardSummaryDto, String> {
     let pool = state.pool().await;
     ReportsService::get_dashboard_summary(&pool)
@@ -690,6 +767,13 @@ pub fn run() {
             get_balance_sheet,
             get_cash_bank_activity,
             export_report_csv,
+            list_reconciliations,
+            start_reconciliation,
+            get_reconciliation,
+            set_reconciliation_line_cleared,
+            import_reconciliation_csv,
+            complete_reconciliation,
+            discard_reconciliation,
             list_recurring_templates,
             create_recurring_template,
             set_recurring_template_active,
