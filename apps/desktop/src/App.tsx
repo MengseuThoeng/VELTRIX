@@ -14,9 +14,9 @@ import { PurchasesWorkspaceView } from "@/components/features/purchases-workspac
 import { ReportsWorkspaceView } from "@/components/features/reports-workspace-view";
 import { SalesWorkspaceView } from "@/components/features/sales-workspace-view";
 import { SettingsPeriodsView } from "@/components/features/settings-periods-view";
+import { useAppUpdater } from "@/lib/use-app-updater";
 import { AppShell } from "@/components/layout/app-shell";
 import type { NavSection } from "@/components/layout/navigation";
-import { FormField } from "@/components/patterns/form-field";
 import { LoadingSkeleton } from "@/components/patterns/loading-state";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Alert } from "@/components/ui/alert";
@@ -24,7 +24,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -54,9 +53,7 @@ export default function App() {
   const [ipcError, setIpcError] = useState<string | null>(null);
 
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
-  const [greetingName, setGreetingName] = useState("");
-  const [greetingError, setGreetingError] = useState<string | undefined>();
-  const [greetingResult, setGreetingResult] = useState<string | null>(null);
+  const updater = useAppUpdater();
 
   const darkMode = theme === "dark";
 
@@ -121,23 +118,6 @@ export default function App() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
-  const handleTestGreeting = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = greetingName.trim();
-    if (!trimmed) {
-      setGreetingError("Enter a name to test the Rust IPC command.");
-      setGreetingResult(null);
-      return;
-    }
-    setGreetingError(undefined);
-    try {
-      const response = await api.greet(trimmed);
-      setGreetingResult(response);
-    } catch {
-      setGreetingError("Tauri IPC is unavailable outside the desktop window.");
-    }
-  };
-
   const companyName = workspace ? workspace.company.name : "No workspace selected";
   const workspaceStatus = workspace
     ? `${workspace.company.baseCurrency} • ${workspace.openPeriodsCount} Open Periods`
@@ -149,6 +129,7 @@ export default function App() {
       onSelectTab={setActiveTab}
       companyName={companyName}
       workspaceStatus={workspaceStatus}
+      updateVersion={updater.available?.version ?? null}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       darkMode={darkMode}
@@ -445,6 +426,7 @@ export default function App() {
           company={workspace?.company ?? null}
           onRefreshEngine={loadWorkspaceAndEngine}
           onPeriodsChanged={loadWorkspaceAndEngine}
+          updater={updater}
         />
       )}
 
@@ -471,36 +453,11 @@ export default function App() {
             </Alert>
           )}
 
-          <form onSubmit={handleTestGreeting} className="space-y-3 border-t border-border pt-4">
-            <FormField
-              id="ipc-test-name"
-              label="Test Rust Command (`greet`)"
-              required
-              error={greetingError}
-            >
-              <Input
-                id="ipc-test-name"
-                value={greetingName}
-                hasError={Boolean(greetingError)}
-                onChange={(e) => {
-                  setGreetingName(e.target.value);
-                  if (greetingError) setGreetingError(undefined);
-                }}
-                placeholder="Enter your name..."
-              />
-            </FormField>
-
-            {greetingResult && <Alert variant="success">{greetingResult}</Alert>}
-
-            <div className="flex justify-end gap-2 pt-1">
-              <Button type="button" variant="outline" size="sm" onClick={() => setDiagnosticsOpen(false)}>
-                Close
-              </Button>
-              <Button type="submit" size="sm">
-                Send to Rust
-              </Button>
-            </div>
-          </form>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button type="button" variant="outline" size="sm" onClick={() => setDiagnosticsOpen(false)}>
+              Close
+            </Button>
+          </div>
         </div>
       </Dialog>
     </AppShell>

@@ -44,11 +44,6 @@ fn map_err(err: VeltrixError) -> String {
 }
 
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! Welcome to VELTRIX.", name)
-}
-
-#[tauri::command]
 fn get_system_status() -> SystemStatus {
     SystemStatus {
         app_name: "VELTRIX Desktop".to_string(),
@@ -598,7 +593,6 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            greet,
             get_system_status,
             get_workspace_overview,
             setup_company,

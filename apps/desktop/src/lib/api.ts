@@ -265,7 +265,6 @@ export interface RecordCustomerPaymentInput {
 
 export const api = {
   getSystemStatus: () => invoke<SystemStatus>("get_system_status"),
-  greet: (name: string) => invoke<string>("greet", { name }),
   getWorkspaceOverview: () => invoke<WorkspaceOverview | null>("get_workspace_overview"),
   setupCompany: (input: CreateCompanyInput) =>
     invoke<WorkspaceOverview>("setup_company", { input }),

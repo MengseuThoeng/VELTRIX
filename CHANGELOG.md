@@ -4,6 +4,20 @@ All notable changes to **VELTRIX Desktop** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as described in [Versioning & Release Policy](docs/versioning-and-releases.md).
 
+## [1.0.1] - 2026-12-12
+
+### Added
+* **Safety Backup Before Updates:** Installing an in-app update first creates a database backup; the update is cancelled if the backup fails.
+* **Update Progress:** Download percentage and a progress bar while installing an update.
+* **Automatic Update Check:** A silent check on launch and an `UPDATE` badge on the Settings sidebar item when a new version is available.
+
+### Security
+* **Content Security Policy:** Enabled a restrictive CSP for the webview (was disabled).
+* **Reduced Capabilities:** Replaced `process:default` with `process:allow-restart` and dropped unused `opener:default`.
+
+### Removed
+* Leftover `greet` template command and its System Status test form.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

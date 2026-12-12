@@ -8,6 +8,7 @@ interface AppShellProps {
   onSelectTab: (tab: NavSection) => void;
   companyName: string;
   workspaceStatus: string;
+  updateVersion?: string | null;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   darkMode: boolean;
@@ -21,6 +22,7 @@ export function AppShell({
   onSelectTab,
   companyName,
   workspaceStatus,
+  updateVersion,
   searchQuery,
   onSearchChange,
   darkMode,
@@ -35,6 +37,7 @@ export function AppShell({
         onSelectTab={onSelectTab}
         companyName={companyName}
         workspaceStatus={workspaceStatus}
+        updateVersion={updateVersion}
       />
       <div className="flex flex-1 flex-col overflow-hidden">
         <TopBar

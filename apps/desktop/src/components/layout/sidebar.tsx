@@ -5,6 +5,7 @@ interface SidebarProps {
   onSelectTab: (tab: NavSection) => void;
   companyName: string;
   workspaceStatus: string;
+  updateVersion?: string | null;
 }
 
 export function Sidebar({
@@ -12,6 +13,7 @@ export function Sidebar({
   onSelectTab,
   companyName,
   workspaceStatus,
+  updateVersion,
 }: SidebarProps) {
   return (
     <aside
@@ -48,6 +50,14 @@ export function Sidebar({
             >
               <Icon className="size-[18px]" aria-hidden="true" />
               <span>{item.label}</span>
+              {item.id === "settings" && updateVersion && (
+                <span
+                  title={`Update v${updateVersion} available`}
+                  className="ml-auto rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400"
+                >
+                  UPDATE
+                </span>
+              )}
             </button>
           );
         })}

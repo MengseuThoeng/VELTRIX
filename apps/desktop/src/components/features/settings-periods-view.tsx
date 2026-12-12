@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { check, type Update } from "@tauri-apps/plugin-updater";
-import { relaunch } from "@tauri-apps/plugin-process";
 import { Archive, Download, Lock, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
 import {
   api,
@@ -9,6 +7,7 @@ import {
   type Company,
   type DatabaseDiagnostics,
 } from "@/lib/api";
+import type { UpdaterState } from "@/lib/use-app-updater";
 import { FormField } from "@/components/patterns/form-field";
 import { LoadingSkeleton } from "@/components/patterns/loading-state";
 import { PageHeader } from "@/components/patterns/page-header";
@@ -34,6 +33,7 @@ interface SettingsPeriodsViewProps {
   company: Company | null;
   onRefreshEngine: () => void;
   onPeriodsChanged: () => void;
+  updater: UpdaterState;
 }
 
 export function SettingsPeriodsView({
@@ -42,6 +42,7 @@ export function SettingsPeriodsView({
   company,
   onRefreshEngine,
   onPeriodsChanged,
+  updater,
 }: SettingsPeriodsViewProps) {
   const [periods, setPeriods] = useState<AccountingPeriod[]>([]);
   const [backups, setBackups] = useState<BackupFile[]>([]);
@@ -57,48 +58,6 @@ export function SettingsPeriodsView({
   const [restoreTargetPath, setRestoreTargetPath] = useState<string | null>(null);
   const [customRestorePath, setCustomRestorePath] = useState("");
   const [restoring, setRestoring] = useState(false);
-
-  const [checkingUpdate, setCheckingUpdate] = useState(false);
-  const [installingUpdate, setInstallingUpdate] = useState(false);
-  const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
-  const [updateStatus, setUpdateStatus] = useState<string | null>(null);
-
-  const handleCheckForUpdates = async () => {
-    setCheckingUpdate(true);
-    setError(null);
-    setUpdateStatus(null);
-    try {
-      const update = await check();
-      if (update) {
-        setAvailableUpdate(update);
-        setUpdateStatus(`Version ${update.version} is available.`);
-      } else {
-        setAvailableUpdate(null);
-        setUpdateStatus("You are running the latest version.");
-      }
-    } catch (err) {
-      setUpdateStatus(
-        typeof err === "string"
-          ? err
-          : "Unable to check for updates (requires desktop runtime & internet access).",
-      );
-    } finally {
-      setCheckingUpdate(false);
-    }
-  };
-
-  const handleInstallUpdate = async () => {
-    if (!availableUpdate) return;
-    setInstallingUpdate(true);
-    setError(null);
-    try {
-      await availableUpdate.downloadAndInstall();
-      await relaunch();
-    } catch (err) {
-      setError(typeof err === "string" ? err : "Failed to install update.");
-      setInstallingUpdate(false);
-    }
-  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -345,31 +304,46 @@ export function SettingsPeriodsView({
             <Button
               variant="outline"
               size="sm"
-              disabled={checkingUpdate || installingUpdate}
-              onClick={handleCheckForUpdates}
+              disabled={updater.checking || updater.installing}
+              onClick={updater.checkForUpdates}
             >
               <RefreshCw className="size-3.5" />
-              <span>{checkingUpdate ? "Checking..." : "Check for Updates"}</span>
+              <span>{updater.checking ? "Checking..." : "Check for Updates"}</span>
             </Button>
-            {availableUpdate && (
-              <Button
-                size="sm"
-                disabled={installingUpdate}
-                onClick={handleInstallUpdate}
-              >
+            {updater.available && (
+              <Button size="sm" disabled={updater.installing} onClick={updater.installUpdate}>
                 <Download className="size-3.5" />
                 <span>
-                  {installingUpdate
-                    ? "Installing..."
-                    : `Install v${availableUpdate.version} & Restart`}
+                  {updater.installing
+                    ? updater.progress !== null
+                      ? `Downloading ${updater.progress}%`
+                      : "Updating..."
+                    : `Install v${updater.available.version} & Restart`}
                 </span>
               </Button>
             )}
           </div>
         </CardHeader>
-        {updateStatus && (
-          <CardContent>
-            <p className="text-[13px] text-muted-foreground">{updateStatus}</p>
+        {(updater.status || updater.error || updater.installing) && (
+          <CardContent className="space-y-2">
+            {updater.status && (
+              <p className="text-[13px] text-muted-foreground">{updater.status}</p>
+            )}
+            {updater.installing && updater.progress !== null && (
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={updater.progress}
+                className="h-1.5 w-full overflow-hidden rounded bg-muted"
+              >
+                <div
+                  className="h-full bg-primary transition-all"
+                  style={{ width: `${updater.progress}%` }}
+                />
+              </div>
+            )}
+            {updater.error && <Alert variant="destructive">{updater.error}</Alert>}
           </CardContent>
         )}
       </Card>
