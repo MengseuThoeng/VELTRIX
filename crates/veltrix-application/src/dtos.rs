@@ -68,7 +68,7 @@ pub struct CreateItemInput {
     pub description: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InvoiceLineInput {
     pub item_id: Option<String>,
@@ -560,7 +560,7 @@ pub struct CreateVendorInput {
     pub address: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BillLineInput {
     pub description: String,
@@ -766,4 +766,60 @@ impl From<&VendorPayableAgingRow> for VendorPayableAgingDto {
             total_outstanding: r.total_outstanding.amount.to_string(),
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// Recurring invoices & bills (v1.1.0)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateRecurringTemplateInput {
+    /// `invoice` or `bill`.
+    pub kind: String,
+    pub name: String,
+    /// Customer ID for invoices, vendor ID for bills.
+    pub party_id: String,
+    pub frequency: String,
+    pub start_date: String,
+    pub end_date: Option<String>,
+    pub due_days: i64,
+    pub vendor_reference: Option<String>,
+    pub notes: Option<String>,
+    #[serde(default)]
+    pub invoice_lines: Vec<InvoiceLineInput>,
+    #[serde(default)]
+    pub bill_lines: Vec<BillLineInput>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecurringTemplateDto {
+    pub id: String,
+    pub kind: String,
+    pub name: String,
+    pub party_id: String,
+    pub frequency: String,
+    pub next_run_date: String,
+    pub end_date: Option<String>,
+    pub due_days: i64,
+    pub is_active: bool,
+    pub last_generated_on: Option<String>,
+    pub line_count: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GeneratedDocumentDto {
+    pub template_name: String,
+    pub kind: String,
+    pub document_number: String,
+    pub document_date: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GenerateRecurringResultDto {
+    pub created: Vec<GeneratedDocumentDto>,
+    pub errors: Vec<String>,
 }

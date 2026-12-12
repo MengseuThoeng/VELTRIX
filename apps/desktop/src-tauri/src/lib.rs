@@ -6,13 +6,14 @@ use tokio::sync::RwLock;
 use veltrix_application::{
     AccountBalanceDto, AccountDto, AccountService, AccountingPeriodDto, AuditEventDto,
     BackupFileDto, BalanceSheetDto, CashBankActivityDto, CompanyService, CreateAccountInput,
-    CreateCompanyInput, CreateCustomerInput, CreateItemInput, CreateVendorInput, CustomerDto,
-    CustomerPaymentDto, CustomerReceivableAgingDto, DashboardSummaryDto, DatabaseDiagnosticsDto,
-    GeneralLedgerRowDto, ItemDto, JournalEntryDto, JournalService, MaintenanceService,
-    PeriodService, ProfitAndLossDto, PurchaseBillDto, PurchasesService, RecordCustomerPaymentInput,
-    RecordVendorPaymentInput, ReportsService, SalesInvoiceDto, SalesService, SaveBillInput,
-    SaveInvoiceInput, SaveJournalEntryInput, TransactionSearchHitDto, TrialBalanceDto, VendorDto,
-    VendorPayableAgingDto, VendorPaymentDto, WorkspaceOverviewDto,
+    CreateCompanyInput, CreateCustomerInput, CreateItemInput, CreateRecurringTemplateInput,
+    CreateVendorInput, CustomerDto, CustomerPaymentDto, CustomerReceivableAgingDto,
+    DashboardSummaryDto, DatabaseDiagnosticsDto, GeneralLedgerRowDto, GenerateRecurringResultDto,
+    ItemDto, JournalEntryDto, JournalService, MaintenanceService, PeriodService, ProfitAndLossDto,
+    PurchaseBillDto, PurchasesService, RecordCustomerPaymentInput, RecordVendorPaymentInput,
+    RecurringService, RecurringTemplateDto, ReportsService, SalesInvoiceDto, SalesService,
+    SaveBillInput, SaveInvoiceInput, SaveJournalEntryInput, TransactionSearchHitDto,
+    TrialBalanceDto, VendorDto, VendorPayableAgingDto, VendorPaymentDto, WorkspaceOverviewDto,
 };
 use veltrix_infrastructure::initialize_database_at_path;
 use veltrix_shared::VeltrixError;
@@ -380,6 +381,61 @@ async fn get_payables_aging(
 }
 
 #[tauri::command]
+async fn list_recurring_templates(
+    state: State<'_, AppState>,
+) -> Result<Vec<RecurringTemplateDto>, String> {
+    let pool = state.pool().await;
+    RecurringService::list_templates(&pool)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn create_recurring_template(
+    state: State<'_, AppState>,
+    input: CreateRecurringTemplateInput,
+) -> Result<RecurringTemplateDto, String> {
+    let pool = state.pool().await;
+    RecurringService::create_template(&pool, input)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn set_recurring_template_active(
+    state: State<'_, AppState>,
+    template_id: String,
+    active: bool,
+) -> Result<(), String> {
+    let pool = state.pool().await;
+    RecurringService::set_template_active(&pool, &template_id, active)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn delete_recurring_template(
+    state: State<'_, AppState>,
+    template_id: String,
+) -> Result<(), String> {
+    let pool = state.pool().await;
+    RecurringService::delete_template(&pool, &template_id)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
+async fn generate_due_recurring(
+    state: State<'_, AppState>,
+    today: Option<String>,
+) -> Result<GenerateRecurringResultDto, String> {
+    let pool = state.pool().await;
+    RecurringService::generate_due_on(&pool, today)
+        .await
+        .map_err(map_err)
+}
+
+#[tauri::command]
 async fn get_dashboard_summary(state: State<'_, AppState>) -> Result<DashboardSummaryDto, String> {
     let pool = state.pool().await;
     ReportsService::get_dashboard_summary(&pool)
@@ -634,6 +690,11 @@ pub fn run() {
             get_balance_sheet,
             get_cash_bank_activity,
             export_report_csv,
+            list_recurring_templates,
+            create_recurring_template,
+            set_recurring_template_active,
+            delete_recurring_template,
+            generate_due_recurring,
             create_backup,
             list_backups,
             restore_backup,
