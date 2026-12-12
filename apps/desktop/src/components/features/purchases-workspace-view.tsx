@@ -24,6 +24,7 @@ import { PageHeader } from "@/components/patterns/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RecurringTemplatesView } from "@/components/features/recurring-templates-view";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -43,7 +44,7 @@ interface PurchasesWorkspaceViewProps {
   onDataChanged: () => void;
 }
 
-type PurchasesSubTab = "bills" | "payments" | "vendors" | "aging";
+type PurchasesSubTab = "bills" | "recurring" | "payments" | "vendors" | "aging";
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -306,6 +307,7 @@ export function PurchasesWorkspaceView({
             {(
               [
                 { id: "bills", label: "Bills" },
+                { id: "recurring", label: "Recurring" },
                 { id: "payments", label: "Payments" },
                 { id: "vendors", label: "Vendors" },
                 { id: "aging", label: "AP Aging" },
@@ -331,6 +333,18 @@ export function PurchasesWorkspaceView({
       )}
 
       {loading && bills.length === 0 && vendors.length === 0 ? <LoadingSkeleton rows={5} /> : null}
+
+      {subTab === "recurring" && (
+        <RecurringTemplatesView
+          kind="bill"
+          parties={vendors.filter((v) => v.isActive)}
+          accounts={accounts}
+          onGenerated={() => {
+            void loadAll();
+            onDataChanged();
+          }}
+        />
+      )}
 
       {subTab === "bills" && (
         <div className="space-y-4">

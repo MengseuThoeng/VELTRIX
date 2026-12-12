@@ -310,6 +310,36 @@ export const api = {
     invoke<VendorPayment>("record_vendor_payment", { input }),
   getPayablesAging: (asOfDate?: string) =>
     invoke<VendorPayableAging[]>("get_payables_aging", { asOfDate }),
+  listRecurringTemplates: () => invoke<RecurringTemplate[]>("list_recurring_templates"),
+  createRecurringTemplate: (input: CreateRecurringTemplateInput) =>
+    invoke<RecurringTemplate>("create_recurring_template", { input }),
+  setRecurringTemplateActive: (templateId: string, active: boolean) =>
+    invoke<void>("set_recurring_template_active", { templateId, active }),
+  deleteRecurringTemplate: (templateId: string) =>
+    invoke<void>("delete_recurring_template", { templateId }),
+  generateDueRecurring: (today?: string) =>
+    invoke<GenerateRecurringResult>("generate_due_recurring", { today }),
+  listReconciliations: () => invoke<Reconciliation[]>("list_reconciliations"),
+  startReconciliation: (input: StartReconciliationInput) =>
+    invoke<ReconciliationWorkspace>("start_reconciliation", { input }),
+  getReconciliation: (reconciliationId: string) =>
+    invoke<ReconciliationWorkspace>("get_reconciliation", { reconciliationId }),
+  setReconciliationLineCleared: (
+    reconciliationId: string,
+    journalLineId: string,
+    cleared: boolean,
+  ) =>
+    invoke<ReconciliationWorkspace>("set_reconciliation_line_cleared", {
+      reconciliationId,
+      journalLineId,
+      cleared,
+    }),
+  importReconciliationCsv: (reconciliationId: string, csvText: string) =>
+    invoke<CsvMatchResult>("import_reconciliation_csv", { reconciliationId, csvText }),
+  completeReconciliation: (reconciliationId: string) =>
+    invoke<ReconciliationWorkspace>("complete_reconciliation", { reconciliationId }),
+  discardReconciliation: (reconciliationId: string) =>
+    invoke<void>("discard_reconciliation", { reconciliationId }),
   getDashboardSummary: () => invoke<DashboardSummary>("get_dashboard_summary"),
   getTrialBalance: (asOfDate?: string) =>
     invoke<TrialBalanceReport>("get_trial_balance", { asOfDate }),
@@ -416,6 +446,80 @@ export interface BillLineInput {
   quantity: string;
   unitPrice: string;
   taxRatePercent: string;
+}
+
+export type RecurringFrequency = "weekly" | "monthly" | "quarterly" | "yearly";
+
+export interface RecurringTemplate {
+  id: string;
+  kind: "invoice" | "bill";
+  name: string;
+  partyId: string;
+  frequency: RecurringFrequency;
+  nextRunDate: string;
+  endDate: string | null;
+  dueDays: number;
+  isActive: boolean;
+  lastGeneratedOn: string | null;
+  lineCount: number;
+}
+
+export interface CreateRecurringTemplateInput {
+  kind: "invoice" | "bill";
+  name: string;
+  partyId: string;
+  frequency: RecurringFrequency;
+  startDate: string;
+  endDate?: string;
+  dueDays: number;
+  vendorReference?: string;
+  notes?: string;
+  invoiceLines?: InvoiceLineInput[];
+  billLines?: BillLineInput[];
+}
+
+export interface GenerateRecurringResult {
+  created: { templateName: string; kind: string; documentNumber: string; documentDate: string }[];
+  errors: string[];
+}
+
+export interface Reconciliation {
+  id: string;
+  accountId: string;
+  statementDate: string;
+  endingBalance: string;
+  status: "draft" | "completed";
+  completedAt: string | null;
+}
+
+export interface ReconciliationLine {
+  journalLineId: string;
+  entryNumber: string;
+  entryDate: string;
+  memo: string;
+  amount: string;
+  cleared: boolean;
+}
+
+export interface ReconciliationWorkspace {
+  reconciliation: Reconciliation;
+  openingBalance: string;
+  clearedTotal: string;
+  difference: string;
+  canComplete: boolean;
+  lines: ReconciliationLine[];
+}
+
+export interface CsvMatchResult {
+  matched: number;
+  unmatched: { sourceLine: number; date: string; description: string; amount: string }[];
+  workspace: ReconciliationWorkspace;
+}
+
+export interface StartReconciliationInput {
+  accountId: string;
+  statementDate: string;
+  endingBalance: string;
 }
 
 export interface SaveBillInput {

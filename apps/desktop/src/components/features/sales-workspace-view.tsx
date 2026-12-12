@@ -8,6 +8,7 @@ import {
   Trash2,
   Users,
   Pencil,
+  Printer,
 } from "lucide-react";
 import {
   api,
@@ -26,6 +27,8 @@ import { PageHeader } from "@/components/patterns/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RecurringTemplatesView } from "@/components/features/recurring-templates-view";
+import { InvoicePrintDialog } from "@/components/features/invoice-print-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -41,11 +44,14 @@ import {
 interface SalesWorkspaceViewProps {
   hasCompany: boolean;
   currency: string;
+  currencySymbol: string;
+  companyName: string;
+  companyLegalName: string | null;
   searchQuery: string;
   onDataChanged: () => void;
 }
 
-type SalesSubTab = "invoices" | "payments" | "customers" | "items" | "aging";
+type SalesSubTab = "invoices" | "recurring" | "payments" | "customers" | "items" | "aging";
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -54,6 +60,9 @@ function todayIso(): string {
 export function SalesWorkspaceView({
   hasCompany,
   currency,
+  currencySymbol,
+  companyName,
+  companyLegalName,
   searchQuery,
   onDataChanged,
 }: SalesWorkspaceViewProps) {
@@ -61,6 +70,7 @@ export function SalesWorkspaceView({
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [invoices, setInvoices] = useState<SalesInvoice[]>([]);
+  const [printInvoice, setPrintInvoice] = useState<SalesInvoice | null>(null);
   const [payments, setPayments] = useState<CustomerPayment[]>([]);
   const [aging, setAging] = useState<CustomerReceivableAging[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -359,6 +369,7 @@ export function SalesWorkspaceView({
             {(
               [
                 { id: "invoices", label: "Invoices" },
+                { id: "recurring", label: "Recurring" },
                 { id: "payments", label: "Payments" },
                 { id: "customers", label: "Customers" },
                 { id: "items", label: "Items" },
@@ -387,6 +398,18 @@ export function SalesWorkspaceView({
       {loading && invoices.length === 0 && customers.length === 0 ? (
         <LoadingSkeleton rows={5} />
       ) : null}
+
+      {subTab === "recurring" && (
+        <RecurringTemplatesView
+          kind="invoice"
+          parties={customers.filter((c) => c.isActive)}
+          accounts={accounts}
+          onGenerated={() => {
+            void loadAll();
+            onDataChanged();
+          }}
+        />
+      )}
 
       {subTab === "invoices" && (
         <div className="space-y-4">
@@ -486,6 +509,16 @@ export function SalesWorkspaceView({
                                 <Trash2 className="size-3.5 text-destructive" />
                               </Button>
                             </>
+                          )}
+                          {inv.status !== "draft" && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Print ${inv.invoiceNumber}`}
+                              onClick={() => setPrintInvoice(inv)}
+                            >
+                              <Printer className="size-3.5" />
+                            </Button>
                           )}
                           {(inv.status === "posted" || inv.status === "partially_paid") && (
                             <Button
@@ -686,6 +719,15 @@ export function SalesWorkspaceView({
           </TableBody>
         </Table>
       )}
+
+      <InvoicePrintDialog
+        invoice={printInvoice}
+        customer={customers.find((c) => c.id === printInvoice?.customerId) ?? null}
+        companyName={companyName}
+        companyLegalName={companyLegalName}
+        currencySymbol={currencySymbol}
+        onClose={() => setPrintInvoice(null)}
+      />
 
       {/* Add Customer Dialog */}
       <Dialog open={custOpen} onClose={() => setCustOpen(false)} title="Add Customer">

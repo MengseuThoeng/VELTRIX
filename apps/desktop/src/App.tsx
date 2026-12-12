@@ -15,6 +15,7 @@ import { ReportsWorkspaceView } from "@/components/features/reports-workspace-vi
 import { SalesWorkspaceView } from "@/components/features/sales-workspace-view";
 import { SettingsPeriodsView } from "@/components/features/settings-periods-view";
 import { useAppUpdater } from "@/lib/use-app-updater";
+import { CommandPalette } from "@/components/layout/command-palette";
 import { AppShell } from "@/components/layout/app-shell";
 import type { NavSection } from "@/components/layout/navigation";
 import { LoadingSkeleton } from "@/components/patterns/loading-state";
@@ -54,6 +55,18 @@ export default function App() {
 
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const updater = useAppUpdater();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const darkMode = theme === "dark";
 
@@ -134,6 +147,7 @@ export default function App() {
       onSearchChange={setSearchQuery}
       darkMode={darkMode}
       onToggleTheme={handleToggleTheme}
+      onOpenPalette={() => setPaletteOpen(true)}
       primaryAction={
         <Button size="sm" variant="outline" onClick={() => setDiagnosticsOpen(true)}>
           <Activity className="size-4" />
@@ -381,6 +395,9 @@ export default function App() {
         <SalesWorkspaceView
           hasCompany={Boolean(workspace)}
           currency={workspace?.company.baseCurrency ?? "USD"}
+          currencySymbol={workspace?.company.currencySymbol ?? "$"}
+          companyName={workspace?.company.name ?? ""}
+          companyLegalName={workspace?.company.legalName ?? null}
           searchQuery={searchQuery}
           onDataChanged={loadWorkspaceAndEngine}
         />
@@ -460,6 +477,13 @@ export default function App() {
           </div>
         </div>
       </Dialog>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={setActiveTab}
+        onToggleTheme={handleToggleTheme}
+        hasWorkspace={Boolean(workspace)}
+      />
     </AppShell>
   );
 }

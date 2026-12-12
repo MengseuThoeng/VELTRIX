@@ -77,3 +77,104 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- Invoice document (preview + print) ---- */
+#invoice-print-root {
+  display: none;
+}
+.invoice-document {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  color: #111;
+}
+.invoice-head,
+.invoice-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.invoice-company {
+  font-size: 20px;
+  font-weight: 700;
+}
+.invoice-title {
+  text-align: right;
+}
+.invoice-heading {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.invoice-number {
+  font-family: ui-monospace, monospace;
+}
+.invoice-status,
+.invoice-muted,
+.invoice-label {
+  color: #666;
+  font-size: 11px;
+}
+.invoice-label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 6px;
+}
+.invoice-strong {
+  font-weight: 600;
+}
+.invoice-pre {
+  white-space: pre-line;
+}
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+.invoice-table th,
+.invoice-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+.invoice-table th {
+  background: #f4f4f5;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.invoice-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-totals {
+  margin-left: auto;
+  width: 260px;
+}
+.invoice-totals > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+}
+.invoice-total-row {
+  border-top: 1px solid #111;
+  font-weight: 700;
+  font-size: 14px;
+}
+.invoice-notes {
+  margin-top: 24px;
+}
+
+@media print {
+  #root {
+    display: none !important;
+  }
+  #invoice-print-root {
+    display: block !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  @page {
+    margin: 16mm;
+  }
+}

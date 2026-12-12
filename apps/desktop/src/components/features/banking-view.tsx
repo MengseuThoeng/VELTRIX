@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Landmark } from "lucide-react";
 import { api, type CashBankActivityReport } from "@/lib/api";
+import { ReconciliationPanel } from "@/components/features/reconciliation-panel";
 import { EmptyState } from "@/components/patterns/empty-state";
 import { FormField } from "@/components/patterns/form-field";
 import { LoadingSkeleton } from "@/components/patterns/loading-state";
@@ -179,6 +180,8 @@ export function BankingView({ hasCompany, currency, currencySymbol }: BankingVie
           </div>
         </>
       ) : null}
+
+      <ReconciliationPanel currencySymbol={currencySymbol} />
     </div>
   );
 }
