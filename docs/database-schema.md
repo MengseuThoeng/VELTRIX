@@ -20,3 +20,6 @@
 | `vendor_payments` | Vendor disbursements | Bank account ID, allocation |
 | `bank_accounts` | Bank and cash registers | Linked GL account ID |
 | `audit_events` | Immutable business action log | Timestamp UTC, actor, payload |
+| `recurring_templates` | Recurring invoice/bill schedules (v1.1.0) | Generates drafts only; frequency enum, next run date |
+| `bank_reconciliations` | Bank reconciliation sessions (v1.1.0) | One draft per account; completed rows immutable |
+| `reconciliation_cleared_lines` | Ledger lines cleared by a reconciliation (v1.1.0) | A journal line can be cleared once; no ledger changes |

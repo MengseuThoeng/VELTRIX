@@ -1,6 +1,6 @@
 [package]
 name = "veltrix-desktop"
-version = "1.0.1"
+version = "1.1.0"
 description = "VELTRIX Desktop Accounting"
 authors = ["VELTRIX Contributors"]
 edition.workspace = true

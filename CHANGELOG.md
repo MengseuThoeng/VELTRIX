@@ -4,6 +4,20 @@ All notable changes to **VELTRIX Desktop** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as described in [Versioning & Release Policy](docs/versioning-and-releases.md).
 
+## [1.1.0] - 2026-12-12
+
+### Added
+* **Invoice Print / Save as PDF:** Preview any non-draft sales invoice with company, customer, lines, tax, totals and balance due, then print or choose *Save as PDF* in the system print dialog.
+* **Command Palette (Ctrl+K):** Keyboard-driven navigation, theme toggle and live transaction search (journal entries, invoices, bills).
+* **Recurring Invoices & Bills:** Weekly/monthly/quarterly/yearly templates under *Sales* and *Purchases*. *Generate Due Drafts* creates **draft** documents only (never posted automatically), clamps month-end dates, catches up at most 12 missed runs per template, and leaves a template untouched if generation fails (for example in a locked period).
+* **Bank Reconciliation:** In *Cash & Banking*, enter a statement ending balance, tick the ledger lines on the statement (or import a bank CSV for exact-amount, ±3-day auto-matching), and complete when the difference is zero. Completed reconciliations are immutable (enforced by database triggers) and audited. Reconciliation never creates or changes journal entries.
+
+### Database
+* Migration `0005_recurring_templates` and `0006_bank_reconciliation` (forward-only; restores of older backups migrate automatically).
+
+### Notes
+* Bank CSV dates must be `YYYY-MM-DD`; ambiguous `DD/MM` vs `MM/DD` formats are rejected rather than guessed.
+
 ## [1.0.1] - 2026-12-12
 
 ### Added
