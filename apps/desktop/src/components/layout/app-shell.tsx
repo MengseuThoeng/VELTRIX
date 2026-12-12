@@ -14,6 +14,7 @@ interface AppShellProps {
   darkMode: boolean;
   onToggleTheme: () => void;
   primaryAction?: React.ReactNode;
+  onOpenPalette?: () => void;
   children: React.ReactNode;
 }
 
@@ -28,6 +29,7 @@ export function AppShell({
   darkMode,
   onToggleTheme,
   primaryAction,
+  onOpenPalette,
   children,
 }: AppShellProps) {
   return (
@@ -46,6 +48,7 @@ export function AppShell({
           darkMode={darkMode}
           onToggleTheme={onToggleTheme}
           primaryAction={primaryAction}
+          onOpenPalette={onOpenPalette}
         />
         <main className="flex-1 overflow-y-auto px-8 py-7">{children}</main>
       </div>
