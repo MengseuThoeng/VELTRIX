@@ -310,6 +310,15 @@ export const api = {
     invoke<VendorPayment>("record_vendor_payment", { input }),
   getPayablesAging: (asOfDate?: string) =>
     invoke<VendorPayableAging[]>("get_payables_aging", { asOfDate }),
+  listRecurringTemplates: () => invoke<RecurringTemplate[]>("list_recurring_templates"),
+  createRecurringTemplate: (input: CreateRecurringTemplateInput) =>
+    invoke<RecurringTemplate>("create_recurring_template", { input }),
+  setRecurringTemplateActive: (templateId: string, active: boolean) =>
+    invoke<void>("set_recurring_template_active", { templateId, active }),
+  deleteRecurringTemplate: (templateId: string) =>
+    invoke<void>("delete_recurring_template", { templateId }),
+  generateDueRecurring: (today?: string) =>
+    invoke<GenerateRecurringResult>("generate_due_recurring", { today }),
   getDashboardSummary: () => invoke<DashboardSummary>("get_dashboard_summary"),
   getTrialBalance: (asOfDate?: string) =>
     invoke<TrialBalanceReport>("get_trial_balance", { asOfDate }),
@@ -416,6 +425,41 @@ export interface BillLineInput {
   quantity: string;
   unitPrice: string;
   taxRatePercent: string;
+}
+
+export type RecurringFrequency = "weekly" | "monthly" | "quarterly" | "yearly";
+
+export interface RecurringTemplate {
+  id: string;
+  kind: "invoice" | "bill";
+  name: string;
+  partyId: string;
+  frequency: RecurringFrequency;
+  nextRunDate: string;
+  endDate: string | null;
+  dueDays: number;
+  isActive: boolean;
+  lastGeneratedOn: string | null;
+  lineCount: number;
+}
+
+export interface CreateRecurringTemplateInput {
+  kind: "invoice" | "bill";
+  name: string;
+  partyId: string;
+  frequency: RecurringFrequency;
+  startDate: string;
+  endDate?: string;
+  dueDays: number;
+  vendorReference?: string;
+  notes?: string;
+  invoiceLines?: InvoiceLineInput[];
+  billLines?: BillLineInput[];
+}
+
+export interface GenerateRecurringResult {
+  created: { templateName: string; kind: string; documentNumber: string; documentDate: string }[];
+  errors: string[];
 }
 
 export interface SaveBillInput {

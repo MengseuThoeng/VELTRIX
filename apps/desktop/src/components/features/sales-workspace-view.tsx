@@ -27,6 +27,7 @@ import { PageHeader } from "@/components/patterns/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RecurringTemplatesView } from "@/components/features/recurring-templates-view";
 import { InvoicePrintDialog } from "@/components/features/invoice-print-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -50,7 +51,7 @@ interface SalesWorkspaceViewProps {
   onDataChanged: () => void;
 }
 
-type SalesSubTab = "invoices" | "payments" | "customers" | "items" | "aging";
+type SalesSubTab = "invoices" | "recurring" | "payments" | "customers" | "items" | "aging";
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -368,6 +369,7 @@ export function SalesWorkspaceView({
             {(
               [
                 { id: "invoices", label: "Invoices" },
+                { id: "recurring", label: "Recurring" },
                 { id: "payments", label: "Payments" },
                 { id: "customers", label: "Customers" },
                 { id: "items", label: "Items" },
@@ -396,6 +398,18 @@ export function SalesWorkspaceView({
       {loading && invoices.length === 0 && customers.length === 0 ? (
         <LoadingSkeleton rows={5} />
       ) : null}
+
+      {subTab === "recurring" && (
+        <RecurringTemplatesView
+          kind="invoice"
+          parties={customers.filter((c) => c.isActive)}
+          accounts={accounts}
+          onGenerated={() => {
+            void loadAll();
+            onDataChanged();
+          }}
+        />
+      )}
 
       {subTab === "invoices" && (
         <div className="space-y-4">
